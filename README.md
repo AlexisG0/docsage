@@ -289,6 +289,40 @@ The script checks that every labelled document exists in the download, ingests i
 environment yet, so the labelled file names are unconfirmed against the release; the script
 stops with a clear message if any is wrong.
 
+## Benchmark
+
+`benchmarks/run.py` generates a seeded synthetic corpus (40 documents, six sections each, one
+sentence per document carrying three terms drawn from a small shared pool) and one question per
+document, then compares chunkers and retrieval modes. It is offline and deterministic:
+
+```bash
+uv run python benchmarks/run.py            # --docs, --seed and --k are adjustable
+```
+
+Output with the defaults (seed 7, k=5, hashing embedder):
+
+| chunking | retrieval | chunks | recall@5 | MRR | nDCG@5 |
+|---|---|---:|---:|---:|---:|
+| fixed-400/50 | bm25 | 385 | 0.875 | 0.473 | 0.574 |
+| fixed-400/50 | vector | 385 | 0.150 | 0.062 | 0.084 |
+| fixed-400/50 | hybrid (1:1) | 385 | 0.500 | 0.206 | 0.279 |
+| fixed-1200/150 | bm25 | 121 | 0.450 | 0.245 | 0.297 |
+| fixed-1200/150 | vector | 121 | 0.200 | 0.083 | 0.112 |
+| fixed-1200/150 | hybrid (1:1) | 121 | 0.325 | 0.157 | 0.198 |
+| recursive-800 | bm25 | 280 | 0.775 | 0.333 | 0.443 |
+| recursive-800 | vector | 280 | 0.125 | 0.052 | 0.069 |
+| recursive-800 | hybrid (1:1) | 280 | 0.300 | 0.128 | 0.170 |
+| sentence-window-1 | bm25 | 1720 | 1.000 | 0.946 | 0.960 |
+| sentence-window-1 | vector | 1720 | 0.125 | 0.074 | 0.086 |
+| sentence-window-1 | hybrid (1:1) | 1720 | 0.325 | 0.164 | 0.203 |
+
+How to read it: the questions are exact-term lookups, so BM25 wins and smaller chunks help
+because they keep the matching terms concentrated. The hashing embedder is a test double that
+carries little semantic signal, so the vector rows are near chance and drag the 1:1 hybrid below
+BM25 alone. Treat this as a harness for comparing configurations, not as a claim about real
+embedders: run it with a sentence-transformers model (or a lower `vector_weight`) for numbers
+that mean something.
+
 ## HTTP API
 
 ```sh
