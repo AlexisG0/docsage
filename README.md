@@ -273,6 +273,22 @@ docsage eval questions.jsonl --home .docsage --k 5
 This prints recall@k, MRR and nDCG@k averaged over the questions. From Python, use
 `docsage.eval.evaluate(retriever, load_dataset(path), k=5)`.
 
+## End-to-end example
+
+`examples/typer/` indexes the tutorial section of the Typer docs (pinned to release 0.12.5) and
+scores retrieval on ten labelled questions:
+
+```sh
+uv run bash examples/typer/run.sh            # downloads the docs once, then runs offline
+EMBEDDER=sentence-transformers uv run bash examples/typer/run.sh   # needs that extra
+```
+
+The script checks that every labelled document exists in the download, ingests it, and prints
+`docsage stats` and `docsage eval` (recall@5, MRR, nDCG@5). The question set is in
+`examples/typer/questions.jsonl`. The download has not been run from the development
+environment yet, so the labelled file names are unconfirmed against the release; the script
+stops with a clear message if any is wrong.
+
 ## HTTP API
 
 ```sh

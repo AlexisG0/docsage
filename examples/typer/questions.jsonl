@@ -1,0 +1,10 @@
+{"question": "How do I ask the user for a password without echoing it?", "relevant": ["options/password.md"]}
+{"question": "How do I prompt the user for a missing option value?", "relevant": ["options/prompt.md"]}
+{"question": "How do I make a CLI option required?", "relevant": ["options/required.md"]}
+{"question": "How do I read an option default from an environment variable?", "relevant": ["arguments/envvar.md", "options/envvar.md"]}
+{"question": "How do I restrict a parameter to a fixed set of choices with an Enum?", "relevant": ["parameter-types/enum.md"]}
+{"question": "How do I test my Typer app with CliRunner?", "relevant": ["testing.md"]}
+{"question": "How do I show a progress bar?", "relevant": ["progressbar.md"]}
+{"question": "How do I exit the program early with a specific exit code?", "relevant": ["terminating.md"]}
+{"question": "How do I run code before any subcommand using a callback?", "relevant": ["commands/callback.md"]}
+{"question": "How do I accept a file path as a parameter?", "relevant": ["parameter-types/path.md", "parameter-types/file.md"]}
