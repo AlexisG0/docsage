@@ -20,8 +20,8 @@ Early development. What exists today: the project skeleton, a CLI (`ingest`, `as
 a FastAPI service (`/ingest`, `/query`, `/health`),
 document loaders (Markdown, HTML, PDF), three chunking strategies, an embedding interface,
 vector stores, a BM25 index, hybrid retrieval with reciprocal rank fusion and optional
-reranking, LLM provider interfaces, grounded answer generation and retrieval evaluation. The LanceDB store is not yet tested against a real install; the in-memory
-store is what the examples below and the test suite exercise.
+reranking, LLM provider interfaces, grounded answer generation and retrieval evaluation. The LanceDB store is covered by the test suite when the `lance` extra
+is installed; the in-memory store is what the examples below use.
 
 ## Loading documents
 
