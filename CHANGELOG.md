@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
 ### Added
 - Markdown, HTML and PDF loaders that keep source metadata.
 - Fixed-size, heading-aware and sentence-window chunking strategies.
@@ -20,7 +22,4 @@ All notable changes to this project are documented here. The format follows
 - Dockerfile and docker-compose for the API.
 - Synthetic benchmark comparing chunkers and retrieval modes.
 - Typer documentation example with a labelled question set.
-
-### Pending before 0.1.0
-- LanceDB vector store verified against the real backend.
-- Typer example run and its results recorded in the README.
+- LanceDB vector store with upsert, delete and metadata filters.

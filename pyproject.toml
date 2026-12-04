@@ -1,6 +1,6 @@
 [project]
 name = "docsage"
-version = "0.0.1"
+version = "0.1.0"
 description = "Retrieval-augmented question answering over technical documentation, with hybrid search and cited answers."
 readme = "README.md"
 requires-python = ">=3.12"
