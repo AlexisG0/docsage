@@ -85,5 +85,26 @@ def test_query_on_empty_index_does_not_call_llm(tmp_path: Path) -> None:
 def test_openapi_documents_examples(tmp_path: Path) -> None:
     client, _ = _client(tmp_path)
     schema = client.get("/openapi.json").json()
-    assert set(schema["paths"]) == {"/health", "/ingest", "/query"}
+    assert set(schema["paths"]) == {"/health", "/ingest", "/query", "/documents"}
     assert schema["components"]["schemas"]["IngestRequest"]["examples"]
+
+
+def test_list_and_delete_documents(tmp_path: Path) -> None:
+    client, _ = _client(tmp_path)
+    client.post("/ingest", json=DOCS)
+    assert client.get("/documents").json() == {"paths": ["guide/config.md", "guide/install.md"]}
+
+    gone = client.delete("/documents", params={"path": "guide/install.md"})
+    assert gone.status_code == 200
+    assert gone.json() == {"path": "guide/install.md", "total_documents": 1}
+    assert client.get("/documents").json() == {"paths": ["guide/config.md"]}
+    assert client.get("/health").json()["documents"] == 1
+
+    # The removal is persisted, not only held in memory.
+    reopened = Workspace.open(tmp_path / "idx", HashingEmbedder())
+    assert reopened.paths() == ["guide/config.md"]
+
+
+def test_delete_unknown_document_is_404(tmp_path: Path) -> None:
+    client, _ = _client(tmp_path)
+    assert client.delete("/documents", params={"path": "nope.md"}).status_code == 404

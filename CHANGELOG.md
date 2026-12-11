@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `GET /documents` and `DELETE /documents` endpoints to list and remove indexed documents.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added

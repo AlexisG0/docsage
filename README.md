@@ -350,6 +350,9 @@ curl localhost:8000/health
 paths from its own disk) and replaces anything already indexed under the same `path`. `/query`
 returns `{"answer": ..., "sources": [...]}` with the numbered sources the answer cites.
 
+`GET /documents` lists the indexed paths and `DELETE /documents?path=guide/install.md` removes
+one document from the index (404 if it is not indexed).
+
 ### Docker
 
 ```sh

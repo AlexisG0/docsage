@@ -106,6 +106,15 @@ class QueryResponse(BaseModel):
     }
 
 
+class DocumentList(BaseModel):
+    paths: list[str]
+
+
+class DeleteResponse(BaseModel):
+    path: str
+    total_documents: int
+
+
 class HealthResponse(BaseModel):
     status: str
     version: str
@@ -182,6 +191,18 @@ def create_app(
             total_chunks=stats["chunks"],
             unchanged=unchanged,
         )
+
+    @app.get("/documents", response_model=DocumentList, summary="List indexed documents")
+    def list_documents() -> DocumentList:
+        return DocumentList(paths=ws.paths())
+
+    @app.delete("/documents", response_model=DeleteResponse, summary="Remove a document")
+    def delete_document(path: str) -> DeleteResponse:
+        if path not in ws.paths():
+            raise HTTPException(404, f"no indexed document at {path!r}")
+        ws.remove(path)
+        ws.save()
+        return DeleteResponse(path=path, total_documents=ws.stats()["documents"])
 
     @app.post("/query", response_model=QueryResponse, summary="Ask a question")
     def query(req: QueryRequest) -> QueryResponse:
