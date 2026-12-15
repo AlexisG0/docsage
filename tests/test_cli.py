@@ -95,7 +95,7 @@ def test_list_and_remove(tmp_path: Path) -> None:
 
     r = runner.invoke(app, ["remove", str(docs / "a.md"), "--home", str(home)])
     assert r.exit_code == 0, r.output
-    assert "1 left" in r.stdout
+    assert "removed 1 document (1 left)" in r.stdout
     r = runner.invoke(app, ["list", "--home", str(home)])
     assert r.stdout.split() == [str(docs / "b.md")]
 
@@ -108,3 +108,14 @@ def test_remove_unknown_path_fails_without_changes(tmp_path: Path) -> None:
     assert r.exit_code == 1
     r = runner.invoke(app, ["stats", "--home", str(home)])
     assert "documents: 2" in r.stdout
+
+
+def test_ask_on_empty_index_says_so_without_an_answer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake = ScriptedLLM([])
+    monkeypatch.setattr(cli, "_make_llm", lambda name, model: fake)
+    r = runner.invoke(app, ["ask", "anything?", "--home", str(tmp_path / "empty")])
+    assert r.exit_code == 0, r.output
+    assert "could not find" in r.stdout
+    assert "Sources:" not in r.stdout

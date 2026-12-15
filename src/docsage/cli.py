@@ -177,7 +177,8 @@ def remove(
     for p in paths:
         ws.remove(p)
     ws.save()
-    typer.echo(f"removed {len(paths)} documents ({ws.stats()['documents']} left)")
+    noun = "document" if len(paths) == 1 else "documents"
+    typer.echo(f"removed {len(paths)} {noun} ({ws.stats()['documents']} left)")
 
 
 @app.command(name="eval")
