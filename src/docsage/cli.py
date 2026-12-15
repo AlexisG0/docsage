@@ -150,6 +150,36 @@ def stats(
     typer.echo(f"chunks: {s['chunks']}")
 
 
+@app.command(name="list")
+def list_command(
+    home: Home = Path(".docsage"),
+    embedder: EmbedderOpt = "hashing",
+) -> None:
+    """Print the path of every indexed document."""
+    for path in _open(home, embedder).paths():
+        typer.echo(path)
+
+
+@app.command()
+def remove(
+    paths: Annotated[list[str], typer.Argument(help="Indexed document paths, as shown by list.")],
+    home: Home = Path(".docsage"),
+    embedder: EmbedderOpt = "hashing",
+) -> None:
+    """Remove documents from the index."""
+    ws = _open(home, embedder)
+    indexed = set(ws.paths())
+    missing = [p for p in paths if p not in indexed]
+    if missing:
+        for p in missing:
+            typer.echo(f"error: no indexed document at {p}", err=True)
+        raise typer.Exit(1)
+    for p in paths:
+        ws.remove(p)
+    ws.save()
+    typer.echo(f"removed {len(paths)} documents ({ws.stats()['documents']} left)")
+
+
 @app.command(name="eval")
 def eval_command(
     dataset: Annotated[Path, typer.Argument(help="JSONL file of questions and relevant paths.")],

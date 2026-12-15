@@ -84,3 +84,27 @@ def test_ingest_prune_removes_deleted_files(tmp_path: Path) -> None:
     r = runner.invoke(app, ["ingest", str(docs), "--home", str(home), "--prune"])
     assert "1 removed" in r.stdout
     assert "1 documents" in r.stdout
+
+
+def test_list_and_remove(tmp_path: Path) -> None:
+    home = tmp_path / "idx"
+    docs = _docs(tmp_path)
+    runner.invoke(app, ["ingest", str(docs), "--home", str(home)])
+    r = runner.invoke(app, ["list", "--home", str(home)])
+    assert r.stdout.split() == sorted([str(docs / "a.md"), str(docs / "b.md")])
+
+    r = runner.invoke(app, ["remove", str(docs / "a.md"), "--home", str(home)])
+    assert r.exit_code == 0, r.output
+    assert "1 left" in r.stdout
+    r = runner.invoke(app, ["list", "--home", str(home)])
+    assert r.stdout.split() == [str(docs / "b.md")]
+
+
+def test_remove_unknown_path_fails_without_changes(tmp_path: Path) -> None:
+    home = tmp_path / "idx"
+    docs = _docs(tmp_path)
+    runner.invoke(app, ["ingest", str(docs), "--home", str(home)])
+    r = runner.invoke(app, ["remove", str(docs / "a.md"), "nope.md", "--home", str(home)])
+    assert r.exit_code == 1
+    r = runner.invoke(app, ["stats", "--home", str(home)])
+    assert "documents: 2" in r.stdout

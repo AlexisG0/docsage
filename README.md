@@ -242,6 +242,8 @@ print(report.score, report.unsupported)
 ```sh
 docsage ingest docs/ --home .docsage          # files or directories (.md, .html, .pdf)
 docsage stats --home .docsage
+docsage list --home .docsage                  # indexed document paths
+docsage remove docs/old.md --home .docsage    # drop a document from the index
 docsage ask "How do I configure X?" --llm ollama --model llama3 --k 5
 ```
 
