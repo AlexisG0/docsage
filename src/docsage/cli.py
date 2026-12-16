@@ -98,6 +98,9 @@ def ingest(
         except ValueError as exc:
             typer.echo(f"skipping {f}: {exc}", err=True)
             continue
+        if not docs:
+            typer.echo(f"skipping {f}: no content found", err=True)
+            continue
         chunks = chunk_documents(docs, strategy)
         ws.replace(docs[0].path, chunks, digest)
         total += len(chunks)

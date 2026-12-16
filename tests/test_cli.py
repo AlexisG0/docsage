@@ -59,6 +59,18 @@ def test_ingest_missing_path_fails(tmp_path: Path) -> None:
     assert r.exit_code == 1
 
 
+def test_ingest_skips_file_that_loads_no_documents(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A PDF without pages used to crash ingestion with an IndexError.
+    docs = _docs(tmp_path)
+    monkeypatch.setattr(cli, "load_file", lambda path: [])
+    r = runner.invoke(app, ["ingest", str(docs), "--home", str(tmp_path / "idx")])
+    assert r.exit_code == 0, r.output
+    assert "no content found" in r.output
+    assert "0 documents" in r.stdout
+
+
 def test_reingest_skips_unchanged_and_updates_edited(tmp_path: Path) -> None:
     home = tmp_path / "idx"
     docs = _docs(tmp_path)
