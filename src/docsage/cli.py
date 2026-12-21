@@ -51,7 +51,11 @@ def _chunker(name: str) -> Chunker:
 
 
 def _make_llm(name: str, model: str | None) -> LLM:
-    return load_llm(name, **({"model": model} if model else {}))
+    try:
+        return load_llm(name, **({"model": model} if model else {}))
+    except (ValueError, ImportError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
 
 
 def _open(home: Path, embedder: str) -> Workspace:
@@ -134,9 +138,10 @@ def ask(
     embedder: EmbedderOpt = "hashing",
 ) -> None:
     """Answer a question from the indexed docs, with numbered citations."""
+    provider = _make_llm(llm, model)
     ws = _open(home, embedder)
     hits = ws.retriever().search(question, k=k)
-    answer = answer_question(_make_llm(llm, model), question, hits)
+    answer = answer_question(provider, question, hits)
     typer.echo(answer.text)
     if answer.sources:
         typer.echo("\nSources:")

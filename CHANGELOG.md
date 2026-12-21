@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 - `docsage ingest` summary no longer counts skipped files as indexed and now reports them.
+- `docsage ask` reports an unknown `--llm` or a missing provider extra as an error instead of a traceback.
 
 ## [0.1.0] - 2026-12-04
 

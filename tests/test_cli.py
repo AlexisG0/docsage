@@ -132,3 +132,10 @@ def test_ask_on_empty_index_says_so_without_an_answer(
     assert r.exit_code == 0, r.output
     assert "could not find" in r.stdout
     assert "Sources:" not in r.stdout
+
+
+def test_ask_with_unknown_llm_fails_cleanly(tmp_path: Path) -> None:
+    r = runner.invoke(app, ["ask", "hi?", "--home", str(tmp_path / "idx"), "--llm", "nope"])
+    assert r.exit_code == 1
+    assert "unknown llm 'nope'" in r.output
+    assert "Traceback" not in r.output
