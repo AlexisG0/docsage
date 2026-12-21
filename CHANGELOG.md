@@ -9,6 +9,9 @@ All notable changes to this project are documented here. The format follows
 - `GET /documents` and `DELETE /documents` endpoints to list and remove indexed documents.
 - `docsage list` and `docsage remove` CLI commands.
 
+### Fixed
+- `docsage ingest` summary no longer counts skipped files as indexed and now reports them.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added

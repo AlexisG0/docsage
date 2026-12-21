@@ -69,6 +69,7 @@ def test_ingest_skips_file_that_loads_no_documents(
     assert r.exit_code == 0, r.output
     assert "no content found" in r.output
     assert "0 documents" in r.stdout
+    assert "indexed 0 chunks from 0 files (0 unchanged, 2 skipped" in r.stdout
 
 
 def test_reingest_skips_unchanged_and_updates_edited(tmp_path: Path) -> None:

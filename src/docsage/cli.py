@@ -87,7 +87,7 @@ def ingest(
             files.append(p)
     ws = _open(home, embedder)
     strategy = _chunker(chunker)
-    total = unchanged = 0
+    total = unchanged = skipped = n_files = 0
     for f in files:
         digest = content_hash(f.read_bytes(), chunker)
         if ws.is_current(str(f), digest):
@@ -97,13 +97,16 @@ def ingest(
             docs = load_file(f)
         except ValueError as exc:
             typer.echo(f"skipping {f}: {exc}", err=True)
+            skipped += 1
             continue
         if not docs:
             typer.echo(f"skipping {f}: no content found", err=True)
+            skipped += 1
             continue
         chunks = chunk_documents(docs, strategy)
         ws.replace(docs[0].path, chunks, digest)
         total += len(chunks)
+        n_files += 1
     removed = 0
     if prune:
         seen = {str(f) for f in files}
@@ -115,8 +118,8 @@ def ingest(
     ws.save()
     stats = ws.stats()
     typer.echo(
-        f"indexed {total} chunks from {len(files) - unchanged} files "
-        f"({unchanged} unchanged, {removed} removed; "
+        f"indexed {total} chunks from {n_files} files "
+        f"({unchanged} unchanged, {skipped} skipped, {removed} removed; "
         f"{stats['documents']} documents, {stats['chunks']} chunks in the index)"
     )
 
