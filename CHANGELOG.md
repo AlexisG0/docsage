@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows
 - `docsage list` and `docsage remove` CLI commands.
 
 ### Fixed
+- `docsage ingest` skips unreadable or corrupt PDFs with a message instead of aborting the run.
 - `docsage ingest` summary no longer counts skipped files as indexed and now reports them.
 - `docsage ask` reports an unknown `--llm` or a missing provider extra as an error instead of a traceback.
 

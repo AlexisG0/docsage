@@ -72,6 +72,16 @@ def test_ingest_skips_file_that_loads_no_documents(
     assert "indexed 0 chunks from 0 files (0 unchanged, 2 skipped" in r.stdout
 
 
+def test_ingest_skips_corrupt_pdf_and_indexes_the_rest(tmp_path: Path) -> None:
+    docs = _docs(tmp_path)
+    (docs / "broken.pdf").write_bytes(b"this is not a pdf")
+    r = runner.invoke(app, ["ingest", str(docs), "--home", str(tmp_path / "idx")])
+    assert r.exit_code == 0, r.output
+    assert "skipping" in r.output and "broken.pdf" in r.output
+    assert "1 skipped" in r.stdout
+    assert "2 documents" in r.stdout
+
+
 def test_reingest_skips_unchanged_and_updates_edited(tmp_path: Path) -> None:
     home = tmp_path / "idx"
     docs = _docs(tmp_path)
