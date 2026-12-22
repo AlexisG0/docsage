@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 - `GET /documents` and `DELETE /documents` endpoints to list and remove indexed documents.
 - `docsage list` and `docsage remove` CLI commands.
+- `docsage --version` flag.
 
 ### Fixed
 - `docsage ingest` skips unreadable or corrupt PDFs with a message instead of aborting the run.

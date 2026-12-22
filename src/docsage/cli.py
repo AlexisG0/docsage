@@ -34,9 +34,25 @@ Home = Annotated[
 EmbedderOpt = Annotated[str, typer.Option("--embedder", help="hashing or sentence-transformers.")]
 
 
+def _print_version(value: bool) -> None:
+    if value:
+        typer.echo(__version__)
+        raise typer.Exit()
+
+
 @app.callback()
-def main() -> None:
-    """Keep subcommands addressable by name even while there is only one."""
+def main(
+    version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            callback=_print_version,
+            is_eager=True,
+            help="Print the version and exit.",
+        ),
+    ] = False,
+) -> None:
+    """Ask questions about your technical docs."""
 
 
 def _chunker(name: str) -> Chunker:
